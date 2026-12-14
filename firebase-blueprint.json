@@ -1,0 +1,496 @@
+{
+  "entities": {
+    "PublicUser": {
+      "title": "PublicUser",
+      "description": "Public contact directory entry containing unique @username, DP privacy, display info, and ECDH P-256 public key material without PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "minLength": 3, "maxLength": 20, "pattern": "^[a-zA-Z0-9_.]{3,20}$" },
+        "usernameLower": { "type": "string", "minLength": 3, "maxLength": 20, "pattern": "^[a-z0-9_.]{3,20}$" },
+        "usernameChangedAtMs": { "type": "number" },
+        "dpPrivacy": { "type": "string", "enum": ["everyone", "contacts", "nobody"] },
+        "pulsePrivacy": { "type": "string", "enum": ["everyone", "contacts", "nobody"] },
+        "cipherAura": { "type": "string", "enum": ["male", "female"] },
+        "loginLocation": { "type": "object" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "photoURL": { "type": "string", "maxLength": 120000 },
+        "about": { "type": "string", "maxLength": 180 },
+        "publicKeyJwk": { "type": "object" },
+        "keyFingerprint": { "type": "string", "maxLength": 128 },
+        "readReceiptsEnabled": { "type": "boolean" },
+        "oneTimeDpEnabled": { "type": "boolean" },
+        "backupPhotoUrl": { "type": "string", "maxLength": 120000 },
+        "createdAtMs": { "type": "number" },
+        "lastSeen": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "readReceiptsEnabled", "updatedAt"]
+    },
+    "UsernameClaim": {
+      "title": "UsernameClaim",
+      "description": "Case-insensitive unique username reservation with 7-day release hold support.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "minLength": 3, "maxLength": 20 },
+        "releasedByUid": { "type": "string", "maxLength": 128 },
+        "freeAfterAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "updatedAt"]
+    },
+    "ContactRequest": {
+      "title": "ContactRequest",
+      "description": "Username-only contact connection request before mutual contact status.",
+      "type": "object",
+      "properties": {
+        "fromUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fromUsername": { "type": "string", "minLength": 3, "maxLength": 20 },
+        "fromName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "fromPhoto": { "type": "string", "maxLength": 120000 },
+        "toUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "toUsername": { "type": "string", "minLength": 3, "maxLength": 20 },
+        "toName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "toPhoto": { "type": "string", "maxLength": 120000 },
+        "status": { "type": "string", "enum": ["pending", "accepted", "declined", "blocked"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fromUid", "fromUsername", "fromName", "toUid", "toUsername", "toName", "status", "createdAt", "updatedAt"]
+    },
+    "PrivateUser": {
+      "title": "PrivateUser",
+      "description": "Owner-only private preferences, Vault Lock settings, WebAuthn credential/publicKey handle, salted PIN hash, sealed chats, My Space theme_json, notification configs, and private notes.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "apple_id": { "type": ["string", "null"], "maxLength": 256 },
+        "auth_provider": { "type": "string", "enum": ["email", "google", "apple"] },
+        "appleCredentialToken": { "type": "string", "maxLength": 2048 },
+        "appLockEnabled": { "type": "boolean" },
+        "appLockTimeout": { "type": "string", "enum": ["immediate", "1m", "5m", "background"] },
+        "sealedAuthFrequency": { "type": "string", "enum": ["every_time", "once_per_session"] },
+        "biometricEnabled": { "type": "boolean" },
+        "webAuthnCredentialId": { "type": "string", "maxLength": 512 },
+        "webAuthnPublicKey": { "type": "string", "maxLength": 2048 },
+        "faceUnlockEnabled": { "type": "boolean" },
+        "faceWebAuthnCredentialId": { "type": "string", "maxLength": 512 },
+        "faceWebAuthnPublicKey": { "type": "string", "maxLength": 2048 },
+        "pinHash": { "type": "string", "maxLength": 128 },
+        "pinSalt": { "type": "string", "maxLength": 64 },
+        "sealedChatIds": { "type": "array" },
+        "pinnedChatIds": { "type": "array" },
+        "archivedChatIds": { "type": "array" },
+        "starredMessages": { "type": "array" },
+        "closeCircleIds": { "type": "array" },
+        "momentLists": { "type": "array" },
+        "mutedMomentUserIds": { "type": "array" },
+        "blockedUserIds": { "type": "array" },
+        "contactNicknames": { "type": "object" },
+        "verifiedSafetyNumbers": { "type": "object" },
+        "privacyVeilEnabled": { "type": "boolean" },
+        "decoyPinHash": { "type": "string", "maxLength": 128 },
+        "decoyEnabled": { "type": "boolean" },
+        "panicShakeEnabled": { "type": "boolean" },
+        "panicShakeSensitivity": { "type": "string", "enum": ["low", "medium", "high"] },
+        "oneTimeDpEnabled": { "type": "boolean" },
+        "backupPhotoUrl": { "type": "string", "maxLength": 120000 },
+        "dpViews": { "type": "object" },
+        "userFonts": { "type": "object" },
+        "useHandwritingForMyMessages": { "type": "boolean" },
+        "bubblePhysics": { "type": "string", "enum": ["off", "bounce", "wobble", "float", "shake", "pop"] },
+        "bubblePhysicsScope": { "type": "string", "enum": ["global", "chat"] },
+        "chatBubblePhysics": { "type": "object" },
+        "floatingPanicButtonEnabled": { "type": "boolean" },
+        "metadataShieldEnabled": { "type": "boolean" },
+        "ephemeralClipboardEnabled": { "type": "boolean" },
+        "intruderCamouflageEnabled": { "type": "boolean" },
+        "quantumOnionRelayEnabled": { "type": "boolean" },
+        "veilGuardMode": { "type": "string", "enum": ["off", "blur", "block"] },
+        "trustedContactUid": { "type": "string", "maxLength": 128 },
+        "dailyTalkRequestTimestamps": { "type": "array" },
+        "knownKeyFingerprints": { "type": "object" },
+        "themePreference": { "type": "string", "enum": ["dark", "light"] },
+        "themeJson": { "type": "object" },
+        "chatThemes": { "type": "object" },
+        "notificationSettings": { "type": "object" },
+        "chatNotifications": { "type": "object" },
+        "loverPrivateNotes": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "appLockEnabled", "appLockTimeout", "sealedAuthFrequency", "biometricEnabled", "updatedAt"]
+    },
+    "DpViewRecord": {
+      "title": "DpViewRecord",
+      "description": "Tracks fullscreen DP views by a peer for One-Time DP 3-view limit.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "viewerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "viewerUsername": { "type": "string", "maxLength": 32 },
+        "count": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "viewerUid", "count", "updatedAt"]
+    },
+    "TalkRequest": {
+      "title": "TalkRequest",
+      "description": "Encrypted Request to Talk invitation before starting a direct chat.",
+      "type": "object",
+      "properties": {
+        "fromUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fromName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "fromPhoto": { "type": "string", "maxLength": 120000 },
+        "fromLocation": { "type": "string", "maxLength": 160 },
+        "toUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "toName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "toPhoto": { "type": "string", "maxLength": 120000 },
+        "introNote": { "type": "string", "maxLength": 280 },
+        "status": { "type": "string", "enum": ["pending", "accepted", "declined", "blocked"] },
+        "chatId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fromUid", "fromName", "toUid", "toName", "status", "createdAt", "updatedAt"]
+    },
+    "BlockRecord": {
+      "title": "BlockRecord",
+      "description": "Active or past block relationship governing Request to Talk (max 5 / 24h cooldown / Block Requests Too) and Lover Mode 15-min cooldown.",
+      "type": "object",
+      "properties": {
+        "blocker_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "blocked_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "allow_requests": { "type": "boolean" },
+        "active": { "type": "boolean" },
+        "request_count": { "type": "number" },
+        "last_request_at_ms": { "type": "number" },
+        "is_lover_cooldown": { "type": "boolean" },
+        "auto_unblock_at_ms": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["blocker_id", "blocked_id", "allow_requests", "active", "request_count", "createdAt", "updatedAt"]
+    },
+    "BlockRequest": {
+      "title": "BlockRequest",
+      "description": "Blocked user second-chance Request Message sent silently to blocker's Blocked Requests inbox.",
+      "type": "object",
+      "properties": {
+        "blocker_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "blocked_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "block_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "fromUsername": { "type": "string", "maxLength": 32 },
+        "fromPhoto": { "type": "string", "maxLength": 120000 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "request_number": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "read", "unblocked"] },
+        "created_at_ms": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["blocker_id", "blocked_id", "block_id", "message", "request_number", "status", "created_at_ms", "createdAt", "updatedAt"]
+    },
+    "LoverPair": {
+      "title": "LoverPair",
+      "description": "Mutual Lover Mode pair tracking consent, 15-min auto-unblock history, and 30-day re-confirmation.",
+      "type": "object",
+      "properties": {
+        "user1_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "user2_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "participantIds": { "type": "array" },
+        "initiator_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "status": { "type": "string", "enum": ["pending", "active", "disabled"] },
+        "disabled_by_user_id": { "type": "string", "maxLength": 128 },
+        "mood": { "type": "string", "maxLength": 80 },
+        "last_confirmed_at_ms": { "type": "number" },
+        "unblock_timestamps_ms": { "type": "array" },
+        "paused_needs_confirm": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["user1_id", "user2_id", "participantIds", "initiator_id", "status", "last_confirmed_at_ms", "createdAt", "updatedAt"]
+    },
+    "CallSession": {
+      "title": "CallSession",
+      "description": "WebRTC P2P Voice/Video call signaling state for 1-to-1 and up to 4-participant Group calls.",
+      "type": "object",
+      "properties": {
+        "chatId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "callerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "callerName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "callerPhoto": { "type": "string", "maxLength": 120000 },
+        "callType": { "type": "string", "enum": ["voice", "video"] },
+        "isGroup": { "type": "boolean" },
+        "participantIds": { "type": "array" },
+        "activeParticipantIds": { "type": "array" },
+        "status": { "type": "string", "enum": ["ringing", "active", "ended", "declined", "missed", "busy"] },
+        "declineNote": { "type": "string", "maxLength": 160 },
+        "callProvider": { "type": "string", "enum": ["webrtc", "secure_room"] },
+        "roomUrl": { "type": "string", "maxLength": 512 },
+        "durationSec": { "type": "number" },
+        "startedAtMs": { "type": "number" },
+        "endedAtMs": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["chatId", "callerId", "callerName", "callType", "isGroup", "participantIds", "activeParticipantIds", "status", "createdAt", "updatedAt"]
+    },
+    "CallSignal": {
+      "title": "CallSignal",
+      "description": "Ephemeral SDP offer/answer and ICE candidate exchange document.",
+      "type": "object",
+      "properties": {
+        "fromUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "toUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "kind": { "type": "string", "enum": ["offer", "answer", "ice", "mute_state"] },
+        "payloadJson": { "type": "string", "maxLength": 32000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fromUid", "toUid", "kind", "payloadJson", "createdAt"]
+    },
+    "ChatRoom": {
+      "title": "ChatRoom",
+      "description": "Encrypted direct or group chat metadata including disappearing timer and Lover Mode state.",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["direct", "group"] },
+        "title": { "type": "string", "maxLength": 80 },
+        "avatarUrl": { "type": "string", "maxLength": 600 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "participantIds": { "type": "array" },
+        "disappearingDurationSec": { "type": "number" },
+        "loverMode": { "type": "boolean" },
+        "loverModeBy": { "type": "string", "maxLength": 128 },
+        "loverModeMood": { "type": "string", "maxLength": 80 },
+        "pinnedMessageId": { "type": "string", "maxLength": 128 },
+        "pinnedMessagePreview": { "type": "string", "maxLength": 200 },
+        "frozenBy": { "type": "string", "maxLength": 128 },
+        "frozenAtMs": { "type": "number" },
+        "roomKeyEpoch": { "type": "number" },
+        "lastMessagePreviewCipher": { "type": "string", "maxLength": 4000 },
+        "lastMessageIv": { "type": "string", "maxLength": 128 },
+        "lastMessageSenderId": { "type": "string", "maxLength": 128 },
+        "lastMessageVanished": { "type": "boolean" },
+        "lastMessageAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["type", "createdBy", "participantIds", "disappearingDurationSec", "loverMode", "createdAt", "updatedAt"]
+    },
+    "ChatMember": {
+      "title": "ChatMember",
+      "description": "Per-participant membership, wrapped group AES key, and unread counters.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["admin", "member"] },
+        "encryptedRoomKey": { "type": "string", "maxLength": 1024 },
+        "roomKeyIv": { "type": "string", "maxLength": 128 },
+        "keySenderPublicJwk": { "type": "object" },
+        "roomKeyEpoch": { "type": "number" },
+        "unreadCount": { "type": "number" },
+        "lastReadAt": { "type": "string", "format": "date-time" },
+        "joinedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "role", "unreadCount", "joinedAt"]
+    },
+    "EncryptedMessage": {
+      "title": "EncryptedMessage",
+      "description": "End-to-end encrypted message with delivery/seen trace, 5-min edit archive, Vanish, Time-Capsule, Peek-Once, Whisper Mask, Call history, and Ghost Message rules.",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "kind": { "type": "string", "enum": ["text", "image", "voice", "system", "moment_reply", "call"] },
+        "ciphertext": { "type": "string", "maxLength": 750000 },
+        "iv": { "type": "string", "maxLength": 128 },
+        "originalCiphertext": { "type": "string", "maxLength": 750000 },
+        "originalIv": { "type": "string", "maxLength": 128 },
+        "editedAt": { "type": "string", "format": "date-time" },
+        "vanishedForAll": { "type": "boolean" },
+        "vanishedAt": { "type": "string", "format": "date-time" },
+        "vanishedFor": { "type": "array" },
+        "deliveredBy": { "type": "array" },
+        "deliveredReceipts": { "type": "object" },
+        "readBy": { "type": "array" },
+        "seenReceipts": { "type": "object" },
+        "replyToId": { "type": "string", "maxLength": 128 },
+        "momentReplyContext": { "type": "object" },
+        "reactions": { "type": "object" },
+        "durationMs": { "type": "number" },
+        "expiresAtMs": { "type": "number" },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "ratchetVersion": { "type": "number" },
+        "ratchetHeader": { "type": "object" },
+        "unlockAtMs": { "type": "number" },
+        "peekOnce": { "type": "boolean" },
+        "whisperMask": { "type": "boolean" },
+        "is_ghost": { "type": "boolean" },
+        "ghost_mode": { "type": "string", "enum": ["once_seen", "unseen_3h", "no_reply"] },
+        "ghost_expires_at": { "type": "number" },
+        "ghost_revealed_at": { "type": "number" },
+        "ghost_reply_timeout": { "type": "number" },
+        "callMeta": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderId", "kind", "ciphertext", "iv", "vanishedForAll", "createdAt", "updatedAt"]
+    },
+    "Moment": {
+      "title": "Moment",
+      "description": "24-hour ephemeral Moment with photo/video/text, Cipher Glass sticker, custom audience lists, and viewer trace.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "authorPhoto": { "type": "string", "maxLength": 120000 },
+        "kind": { "type": "string", "enum": ["photo", "video", "text"] },
+        "mediaDataUrl": { "type": "string", "maxLength": 850000 },
+        "textContent": { "type": "string", "maxLength": 500 },
+        "bgGradient": { "type": "string", "maxLength": 120 },
+        "caption": { "type": "string", "maxLength": 280 },
+        "sticker": { "type": "object" },
+        "audience": { "type": "string", "enum": ["all", "except", "lists", "close_circle", "only"] },
+        "visibleToIds": { "type": "array" },
+        "blockedViewerIds": { "type": "array" },
+        "viewedBy": { "type": "object" },
+        "viewerIds": { "type": "array" },
+        "likedBy": { "type": "object" },
+        "likeIds": { "type": "array" },
+        "expiresAtMs": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "kind", "audience", "visibleToIds", "expiresAtMs", "createdAt", "updatedAt"]
+    },
+    "GhostReport": {
+      "title": "GhostReport",
+      "description": "Encrypted safety snapshot preserved for 24h only when a user explicitly reports a Ghost Message.",
+      "type": "object",
+      "properties": {
+        "chatId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "messageId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "reporterUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "reportedUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "encryptedSnapshot": { "type": "string", "maxLength": 750000 },
+        "iv": { "type": "string", "maxLength": 128 },
+        "reason": { "type": "string", "maxLength": 280 },
+        "expiresAtMs": { "type": "number" },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["chatId", "messageId", "reporterUid", "reportedUid", "encryptedSnapshot", "iv", "reason", "expiresAtMs", "createdAt"]
+    },
+    "SafetyReport": {
+      "title": "SafetyReport",
+      "description": "Encrypted Cipher SOS evidence archive saved when a user triggers SOS on an abusive thread.",
+      "type": "object",
+      "properties": {
+        "chatId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "reporterUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "reportedUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "encryptedEvidence": { "type": "string", "maxLength": 750000 },
+        "iv": { "type": "string", "maxLength": 128 },
+        "reason": { "type": "string", "maxLength": 280 },
+        "evidenceCount": { "type": "number" },
+        "expiresAtMs": { "type": "number" },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["chatId", "reporterUid", "reportedUid", "encryptedEvidence", "iv", "reason", "evidenceCount", "expiresAtMs", "createdAt"]
+    },
+    "SosAlert": {
+      "title": "SosAlert",
+      "description": "Urgent Cipher SOS alert sent to a user's designated Trusted Contact.",
+      "type": "object",
+      "properties": {
+        "fromUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "fromHandle": { "type": "string", "maxLength": 80 },
+        "toUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "chatId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "offenderUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "offenderHandle": { "type": "string", "maxLength": 80 },
+        "dismissed": { "type": "boolean" },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "createdAtMs": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fromUid", "fromHandle", "toUid", "chatId", "offenderUid", "createdAtMs", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users_public/{uid}": {
+      "schema": { "$ref": "#/entities/PublicUser" },
+      "description": "Public directory profiles and ECDH public keys."
+    },
+    "/users_public/{uid}/dp_views/{viewerUid}": {
+      "schema": { "$ref": "#/entities/DpViewRecord" },
+      "description": "Fullscreen DP view counter per viewer for One-Time DP."
+    },
+    "/usernames/{uname}": {
+      "schema": { "$ref": "#/entities/UsernameClaim" },
+      "description": "Unique case-insensitive username handles."
+    },
+    "/users_private/{uid}": {
+      "schema": { "$ref": "#/entities/PrivateUser" },
+      "description": "Strictly private user vault lock settings, WebAuthn key handle, theme_json, notification configs, Veil Guard, Trusted Contact, and block/mute lists."
+    },
+    "/contact_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/ContactRequest" },
+      "description": "Username-only contact invitations."
+    },
+    "/talk_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/TalkRequest" },
+      "description": "Request to Talk invitations between users."
+    },
+    "/blocks/{blockId}": {
+      "schema": { "$ref": "#/entities/BlockRecord" },
+      "description": "Block records tracking allow_requests, 5-request caps, 24h cooldowns, and Lover Mode 15-min cooldowns."
+    },
+    "/block_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/BlockRequest" },
+      "description": "Second-chance Request Messages from blocked users."
+    },
+    "/lover_pairs/{pairId}": {
+      "schema": { "$ref": "#/entities/LoverPair" },
+      "description": "Mutual Lover Mode pair consent and safety tracking."
+    },
+    "/calls/{callId}": {
+      "schema": { "$ref": "#/entities/CallSession" },
+      "description": "Active WebRTC voice and video call sessions."
+    },
+    "/calls/{callId}/signals/{signalId}": {
+      "schema": { "$ref": "#/entities/CallSignal" },
+      "description": "WebRTC SDP/ICE signaling packets."
+    },
+    "/chats/{chatId}": {
+      "schema": { "$ref": "#/entities/ChatRoom" },
+      "description": "Direct and group encrypted chat rooms."
+    },
+    "/chats/{chatId}/members/{uid}": {
+      "schema": { "$ref": "#/entities/ChatMember" },
+      "description": "Chat room participant membership and wrapped keys."
+    },
+    "/chats/{chatId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/EncryptedMessage" },
+      "description": "Encrypted message documents with Ratchet headers, Vanish, 5-min Edit archive, Trace receipts, Time-Capsule, Peek-Once, TTL expiresAt, and Ghost Message lifecycle."
+    },
+    "/moments/{momentId}": {
+      "schema": { "$ref": "#/entities/Moment" },
+      "description": "24-hour Moments with custom audience filtering and viewer timestamps."
+    },
+    "/ghost_reports/{reportId}": {
+      "schema": { "$ref": "#/entities/GhostReport" },
+      "description": "Reported Ghost Message encrypted safety copies retained for 24h."
+    },
+    "/safety_reports/{reportId}": {
+      "schema": { "$ref": "#/entities/SafetyReport" },
+      "description": "Encrypted SOS thread evidence archives."
+    },
+    "/sos_alerts/{alertId}": {
+      "schema": { "$ref": "#/entities/SosAlert" },
+      "description": "Urgent Cipher SOS alerts sent to designated Trusted Contacts."
+    }
+  }
+}

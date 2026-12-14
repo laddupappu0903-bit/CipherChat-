@@ -1,0 +1,6 @@
+{
+  "name": "CipherChat",
+  "description": "End-to-end encrypted messaging with Vault Lock, Cipher Glass interface, Vanish controls, Message Trace, and 24-hour Moments.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
